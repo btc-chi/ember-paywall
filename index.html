@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Ember Pro</title>
+  <!-- Superwall paywall.js bridge — must be present, must be async -->
+  <script async src="https://cdn.superwall.me/runtime/entrypoint.js"></script>
+  <style>
+    /* === Ember design tokens (mirrors Design/EmberPalette.swift) === */
+    :root {
+      --canvas: #0A0A0A;        /* Ink.canvas */
+      --surface: #141414;       /* Ink.surface */
+      --surface-elevated: #1F1F1F;
+      --primary: #FFFFFF;
+      --secondary: rgba(255,255,255,0.62);
+      --tertiary: rgba(255,255,255,0.38);
+      --hairline: rgba(255,255,255,0.08);
+      --flame: #FF6B26;         /* Ember.flame */
+      --peak: #FF4715;          /* Ember.peak */
+      --coal: #C75223;          /* Ember.coal */
+      --gradient: linear-gradient(180deg, #FF4715 0%, #FF6B26 50%, #C75223 100%);
+      --soft-gradient: linear-gradient(135deg, rgba(255,107,38,0.85) 0%, rgba(199,82,35,0.6) 100%);
+      --radius-card: 18px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--canvas);
+      color: var(--primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      min-height: 100vh;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding: max(40px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
+      max-width: 520px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* Subtle radial glow behind everything (mirrors EmberBackground) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 70% 50% at 50% 30%, rgba(255,71,21,0.18), transparent 60%);
+      mix-blend-mode: plus-lighter;
+      z-index: 0;
+    }
+
+    main { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 28px; }
+
+    /* === Header === */
+    .header { display: flex; flex-direction: column; gap: 10px; }
+    .flame-mark {
+      width: 52px; height: 52px;
+      filter: drop-shadow(0 4px 22px rgba(255,107,38,0.5));
+    }
+    .display {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+    }
+    .subhead {
+      font-size: 16px;
+      color: var(--secondary);
+      max-width: 28ch;
+    }
+
+    /* === Feature list === */
+    .features { display: flex; flex-direction: column; gap: 14px; }
+    .feature { display: flex; gap: 14px; align-items: flex-start; }
+    .feature-icon {
+      flex: 0 0 32px;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--soft-gradient);
+      display: flex; align-items: center; justify-content: center;
+      color: #000;
+    }
+    .feature-icon svg { width: 16px; height: 16px; }
+    .feature-text { display: flex; flex-direction: column; gap: 2px; }
+    .feature-title { font-size: 15px; font-weight: 700; color: var(--primary); }
+    .feature-detail { font-size: 13px; color: var(--secondary); }
+
+    /* === Plan cards (each is its own purchase trigger) === */
+    .plans { display: flex; flex-direction: column; gap: 8px; }
+    .plan {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px;
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34,1.56,0.64,1), border-color 0.2s, background 0.2s;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      color: inherit;
+    }
+    .plan:active { transform: scale(0.985); }
+    .plan.recommended {
+      border-color: var(--flame);
+      border-width: 2px;
+      padding: 15px;
+      background: linear-gradient(180deg, rgba(255,107,38,0.06), rgba(255,107,38,0.02));
+    }
+
+    .plan-radio {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--hairline);
+      flex: 0 0 22px;
+      position: relative;
+    }
+    .plan.recommended .plan-radio { border-color: var(--flame); }
+    .plan.recommended .plan-radio::after {
+      content: ""; position: absolute;
+      inset: 3px; border-radius: 50%;
+      background: var(--flame);
+    }
+
+    .plan-meta { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .plan-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .plan-title { font-size: 15px; font-weight: 700; }
+    .plan-badge {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
+      background: var(--flame);
+      color: #000;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+    }
+    .plan-subtext { font-size: 13px; color: var(--secondary); }
+    .plan-price {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* === Footer / disclaimer / secondary actions === */
+    .disclaimer {
+      font-size: 12px;
+      color: var(--tertiary);
+      text-align: center;
+      max-width: 32ch;
+      margin: 0 auto;
+    }
+    .secondary-actions {
+      display: flex; justify-content: center; gap: 24px;
+      margin-top: 4px;
+    }
+    .link-button {
+      background: none; border: 0; padding: 8px 0;
+      font: inherit;
+      font-size: 13px; font-weight: 600;
+      color: var(--tertiary);
+      cursor: pointer;
+    }
+    .link-button:active { color: var(--secondary); }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Header -->
+    <section class="header">
+      <!-- FlameMark — same Bezier curve as Components/LaunchView FlameMark in Swift -->
+      <svg class="flame-mark" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="flame-grad" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#FF4715"/>
+            <stop offset="50%" stop-color="#FF6B26"/>
+            <stop offset="100%" stop-color="#C75223"/>
+          </linearGradient>
+        </defs>
+        <path d="M26 4 C 30 14, 40 18, 40 30 C 40 41, 33 48, 26 48 C 19 48, 12 41, 12 30 C 12 22, 18 18, 20 12 C 22 16, 24 18, 26 14 Z"
+              fill="url(#flame-grad)"/>
+      </svg>
+      <h1 class="display" data-pw-var="headline">Ember Pro</h1>
+      <p class="subhead" data-pw-var="subhead">Everything the fasting apps should've been. One subscription. No upsells.</p>
+    </section>
+
+    <!-- Features (mirrors Views/Paywall/PaywallView.swift bullet list) -->
+    <section class="features" data-pw-skip-inner-html="true">
+      <div class="feature">
+        <div class="feature-icon">
+          <!-- flame.fill -->
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1c1 2.5 4 4 4 7.5C12 11.5 10 14 8 14s-4-2.5-4-5.5C4 6 6 5 7 2.5c.5 1 1 1.5 1 0Z"/></svg>
+        </div>
+        <div class="feature-text">
+          <div class="feature-title" data-pw-var="feature1_title">Contextual coaching</div>
+          <div class="feature-detail" data-pw-var="feature1_detail">Hour-by-hour guidance through your fast.</div>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">
+          <!-- chart.line.uptrend.xyaxis -->
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13h12M3 11l3-3 2 2 5-5"/><path d="M11 5h2v2"/></svg>
+        </div>
+        <div class="feature-text">
+          <div class="feature-title" data-pw-var="feature2_title">Unlimited history</div>
+          <div class="feature-detail" data-pw-var="feature2_detail">Every fast, every meal, forever.</div>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">
+          <!-- heart.text.square.fill -->
+          <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="1.5" width="13" height="13" rx="3"/><path d="M5 6.5c0-1 .8-1.6 1.6-1.6.6 0 1 .3 1.4.8.4-.5.8-.8 1.4-.8.8 0 1.6.6 1.6 1.6 0 1.7-3 3.5-3 3.5S5 8.2 5 6.5Z" fill="#000"/></svg>
+        </div>
+        <div class="feature-text">
+          <div class="feature-title" data-pw-var="feature3_title">Apple Health sync</div>
+          <div class="feature-detail" data-pw-var="feature3_detail">Pulls steps, sleep, HR automatically.</div>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">
+          <!-- sparkles -->
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.2 3.3L12.5 5.5l-3.3 1.2L8 10l-1.2-3.3L3.5 5.5l3.3-1.2L8 1ZM12.5 9l.6 1.7 1.7.6-1.7.6L12.5 13.5l-.6-1.6-1.7-.6 1.7-.6L12.5 9Z"/></svg>
+        </div>
+        <div class="feature-text">
+          <div class="feature-title" data-pw-var="feature4_title">Meal photo logging</div>
+          <div class="feature-detail" data-pw-var="feature4_detail">Snap a plate. We handle the macros.</div>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">
+          <!-- bolt.heart.fill -->
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M9 1l-5 7h3l-1 7 5-7H8l1-7Z"/></svg>
+        </div>
+        <div class="feature-text">
+          <div class="feature-title" data-pw-var="feature5_title">Training plan</div>
+          <div class="feature-detail" data-pw-var="feature5_detail">Weekly structure matched to your output.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plans — each row IS the purchase trigger. Tap = buy that plan. -->
+    <section class="plans">
+      <button type="button" class="plan recommended" data-pw-purchase="primary">
+        <div class="plan-radio"></div>
+        <div class="plan-meta">
+          <div class="plan-title-row">
+            <span class="plan-title" data-pw-var="primary_title">Annual</span>
+            <span class="plan-badge" data-pw-var="primary_badge">7-day free trial</span>
+          </div>
+          <span class="plan-subtext" data-pw-var="primary_subtext">~$0.96/week · cancel anytime</span>
+        </div>
+        <span class="plan-price" data-pw-var="primary_price">$49.99/yr</span>
+      </button>
+
+      <button type="button" class="plan" data-pw-purchase="secondary">
+        <div class="plan-radio"></div>
+        <div class="plan-meta">
+          <div class="plan-title-row">
+            <span class="plan-title" data-pw-var="secondary_title">Weekly</span>
+          </div>
+          <span class="plan-subtext" data-pw-var="secondary_subtext">Try before you commit</span>
+        </div>
+        <span class="plan-price" data-pw-var="secondary_price">$9.99/wk</span>
+      </button>
+    </section>
+
+    <p class="disclaimer" data-pw-var="disclaimer">
+      Cancel anytime. You won't be charged until your free trial ends.
+    </p>
+
+    <div class="secondary-actions">
+      <button type="button" class="link-button" data-pw-restore>Restore purchases</button>
+      <button type="button" class="link-button" data-pw-close>Maybe later</button>
+    </div>
+  </main>
+</body>
+</html>
